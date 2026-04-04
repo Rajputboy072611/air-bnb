@@ -1,0 +1,150 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  CAPTURED
+  FAILED
+  REFUNDED
+}
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  password     String
+  name         String
+  role         Role      @default(CUSTOMER)
+  refreshToken String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  bookings     Booking[]
+  guests       Guest[]
+  loyalty      LoyaltyPoints?
+}
+
+model Hotel {
+  id          String    @id @default(uuid())
+  name        String
+  description String
+  address     String
+  city        String
+  country     String
+  images      String[]
+  isActive    Boolean   @default(false)
+  rooms       Room[]
+  bookings    Booking[]
+  createdAt   DateTime  @default(now())
+}
+
+model Room {
+  id        String    @id @default(uuid())
+  hotelId   String
+  hotel     Hotel     @relation(fields: [hotelId], references: [id])
+  name      String
+  type      String
+  price     Float
+  capacity  Int
+  inventory Int       @default(1)
+  images    String[]
+  bookings  Booking[]
+  createdAt DateTime  @default(now())
+}
+
+model Booking {
+  id         String        @id @default(uuid())
+  userId     String
+  user       User          @relation(fields: [userId], references: [id])
+  hotelId    String
+  hotel      Hotel         @relation(fields: [hotelId], references: [id])
+  roomId     String
+  room       Room          @relation(fields: [roomId], references: [id])
+  checkIn    DateTime
+  checkOut   DateTime
+  status     BookingStatus @default(PENDING)
+  totalPrice Float
+  guests     Guest[]
+  payment    Payment?
+  splitBooking SplitBooking?
+  createdAt  DateTime      @default(now())
+}
+
+model Guest {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  bookingId String?
+  booking   Booking? @relation(fields: [bookingId], references: [id])
+  name      String
+  email     String?
+  phone     String?
+  createdAt DateTime @default(now())
+}
+
+model Payment {
+  id              String        @id @default(uuid())
+  bookingId       String        @unique
+  booking         Booking       @relation(fields: [bookingId], references: [id])
+  stripePaymentId String?
+  amount          Float
+  status          PaymentStatus @default(PENDING)
+  createdAt       DateTime      @default(now())
+}
+
+model SplitBooking {
+  id         String             @id @default(uuid())
+  bookingId  String             @unique
+  booking    Booking            @relation(fields: [bookingId], references: [id])
+  totalAmount Float
+  createdAt  DateTime           @default(now())
+  participants SplitParticipant[]
+}
+
+model SplitParticipant {
+  id             String       @id @default(uuid())
+  splitBookingId String
+  splitBooking   SplitBooking @relation(fields: [splitBookingId], references: [id])
+  name           String
+  email          String
+  shareAmount    Float
+  isPaid         Boolean      @default(false)
+  paidAt         DateTime?
+  token          String       @unique @default(uuid())
+  createdAt      DateTime     @default(now())
+}
+
+model LoyaltyPoints {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id])
+  points    Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  history   LoyaltyHistory[]
+}
+
+model LoyaltyHistory {
+  id          String        @id @default(uuid())
+  loyaltyId   String
+  loyalty     LoyaltyPoints @relation(fields: [loyaltyId], references: [id])
+  points      Int
+  type        String
+  description String
+  createdAt   DateTime      @default(now())
+}
