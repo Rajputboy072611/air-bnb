@@ -12,7 +12,10 @@ export default function Navbar() {
 
   return (
     <nav style={{ display:'flex', justifyContent:'space-between', padding:'1rem 2rem', background:'#ff385c', color:'white', position:'sticky', top:0, zIndex:1000, boxShadow:'0 2px 10px rgba(0,0,0,0.1)' }}>
-      <Link to="/" style={{ color:'white', fontWeight:'bold', fontSize:'1.5rem', textDecoration:'none' }}>🏠 StayEase</Link>
+      <div style={{ display:'flex', gap:'1rem', alignItems:'center' }}>
+        <button onClick={() => navigate(-1)} style={{ background:'rgba(255,255,255,0.2)', color:'white', border:'none', padding:'0.4rem 0.8rem', borderRadius:'8px', cursor:'pointer', fontWeight:'600' }}>← Back</button>
+        <Link to="/" style={{ color:'white', fontWeight:'bold', fontSize:'1.5rem', textDecoration:'none' }}>🏠 StayEase</Link>
+      </div>
       <div style={{ display:'flex', gap:'1rem', alignItems:'center', flexWrap:'wrap' }}>
         <Link to="/ai-guide" style={{ color:'white', textDecoration:'none', fontWeight:'600' }}>🤖 AI Guide</Link>
         {user ? (
